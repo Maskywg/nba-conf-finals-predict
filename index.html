@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NBA 東西區決賽預測 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue: #17408b;
+      --red: #c9082a;
+      --navy: #07152f;
+      --ink: #13213b;
+      --muted: #62708b;
+      --line: #dce4f2;
+      --soft: #f4f7fb;
+      --card: #ffffff;
+      --gold: #f2c14e;
+      --green: #16834f;
+      --bg: #eef3fa;
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; color:var(--ink); background:linear-gradient(135deg,rgba(23,64,139,.08),rgba(201,8,42,.06)),var(--bg); font-family:"Noto Sans TC",system-ui,sans-serif; min-height:100vh; }
+    a { color:inherit; }
+    .page { width:min(1120px,calc(100% - 32px)); margin:0 auto; padding:24px 0 80px; }
+
+    /* topbar */
+    .topbar { display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-bottom:16px; }
+    .pill-link { display:inline-flex; align-items:center; gap:8px; border:1px solid rgba(23,64,139,.18); background:rgba(255,255,255,.84); border-radius:999px; padding:9px 14px; color:var(--blue); font-size:13px; font-weight:900; text-decoration:none; box-shadow:0 8px 22px rgba(23,64,139,.08); }
+
+    /* hero */
+    .hero { overflow:hidden; border-radius:12px; background:linear-gradient(126deg,rgba(7,21,47,.94) 0%,rgba(23,64,139,.92) 48%,rgba(201,8,42,.88) 100%); color:#fff; padding:clamp(28px,6vw,58px); position:relative; margin-bottom:20px; }
+    .hero::after { content:""; position:absolute; width:420px; height:420px; right:-140px; top:-120px; border:28px solid rgba(255,255,255,.09); border-radius:50%; }
+    .kicker { display:inline-flex; gap:8px; align-items:center; color:#d9e5ff; font-size:12px; font-weight:900; letter-spacing:2px; text-transform:uppercase; }
+    .hero h1 { position:relative; z-index:1; margin:12px 0 10px; font-family:"Bebas Neue",sans-serif; font-size:clamp(44px,9vw,88px); line-height:.92; letter-spacing:1px; max-width:780px; }
+    .hero p { position:relative; z-index:1; margin:0; max-width:680px; color:#edf3ff; line-height:1.8; font-size:15px; font-weight:600; }
+    .hero-notice { position:relative; z-index:1; margin-top:16px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.22); border-radius:10px; padding:14px 18px; font-size:13px; color:#edf3ff; line-height:1.9; font-weight:600; }
+    .hero-notice strong { color:var(--gold); }
+
+    /* prev results banner */
+    .prev-banner { display:flex; align-items:center; gap:12px; background:rgba(255,255,255,.9); border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin-bottom:16px; text-decoration:none; color:var(--ink); font-weight:700; font-size:13px; box-shadow:0 4px 14px rgba(23,64,139,.08); transition:box-shadow .2s; }
+    .prev-banner:hover { box-shadow:0 8px 24px rgba(23,64,139,.16); }
+    .prev-icon { font-size:22px; }
+
+    /* deadline */
+    .deadline-bar { background:var(--navy); color:#fff; border-radius:10px; padding:12px 18px; margin-bottom:18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:13px; font-weight:700; }
+    .deadline-bar.locked { background:#7a0000; }
+    #countdown { font-family:"Bebas Neue",sans-serif; font-size:26px; letter-spacing:2px; color:var(--gold); }
+
+    /* injury */
+    .injury-box { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin-bottom:18px; }
+    .injury-title { font-size:11px; font-weight:900; letter-spacing:2px; color:#e07020; text-transform:uppercase; margin-bottom:12px; }
+    .injury-game { margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid var(--line); }
+    .injury-game:last-child { margin-bottom:0; padding-bottom:0; border-bottom:none; }
+    .injury-matchup { font-size:11px; font-weight:900; color:var(--muted); letter-spacing:1px; margin-bottom:6px; }
+    .injury-list { display:flex; flex-wrap:wrap; gap:5px; }
+    .i-tag { font-size:12px; padding:3px 9px; border-radius:100px; font-weight:700; white-space:nowrap; }
+    .i-out   { background:rgba(200,16,46,.1);  color:#c8102e; border:1px solid rgba(200,16,46,.3); }
+    .i-doubt { background:rgba(220,120,0,.1);  color:#c06000; border:1px solid rgba(220,120,0,.3); }
+    .i-q     { background:rgba(29,66,138,.1);  color:#1d428a; border:1px solid rgba(29,66,138,.3); }
+    .i-ok    { background:rgba(22,131,79,.1);  color:#16834f; border:1px solid rgba(22,131,79,.3); }
+
+    /* grid */
+    .main-grid { display:grid; grid-template-columns:1.15fr .85fr; gap:18px; align-items:start; }
+    .section-title { display:flex; align-items:center; gap:12px; margin:24px 0 14px; font-family:"Bebas Neue",sans-serif; font-size:30px; letter-spacing:1px; color:var(--blue); }
+    .section-title::after { content:""; height:1px; flex:1; background:linear-gradient(90deg,rgba(23,64,139,.4),transparent); }
+    .matchups { display:grid; gap:14px; }
+
+    /* series card */
+    .series-card { background:var(--card); border:1px solid var(--line); border-left:5px solid var(--blue); border-radius:10px; padding:18px; box-shadow:0 12px 28px rgba(19,33,59,.08); }
+    .series-card.east { border-left-color:var(--red); }
+    .series-meta { display:flex; justify-content:space-between; gap:10px; color:var(--muted); font-size:12px; font-weight:900; letter-spacing:.8px; text-transform:uppercase; margin-bottom:14px; }
+    .teams { display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:center; margin-bottom:16px; }
+    .team { min-height:86px; border:1px solid var(--line); background:var(--soft); border-radius:8px; padding:12px; display:flex; flex-direction:column; justify-content:center; gap:3px; }
+    .team.right { text-align:right; }
+    .seed { color:var(--muted); font-size:11px; font-weight:900; letter-spacing:1px; }
+    .team-name { font-family:"Bebas Neue",sans-serif; font-size:30px; line-height:.95; letter-spacing:1px; }
+    .team-zh { font-size:13px; color:var(--muted); font-weight:700; }
+    .vs { width:40px; height:40px; display:grid; place-items:center; border-radius:50%; background:var(--navy); color:#fff; font-family:"Bebas Neue",sans-serif; font-size:16px; }
+    .pick-label { margin:0 0 8px; color:var(--muted); font-size:12px; font-weight:900; letter-spacing:1.5px; text-transform:uppercase; }
+    .button-row { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:12px; }
+    .length-row { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    .series-score { display:block; margin-top:2px; font-size:11px; font-weight:700; opacity:.72; }
+    button { min-height:42px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); font-family:inherit; font-size:13px; font-weight:900; cursor:pointer; transition:transform .16s,border-color .16s,background .16s; }
+    button:hover { transform:translateY(-1px); border-color:rgba(23,64,139,.45); }
+    button:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+    button.active { color:#fff; background:var(--blue); border-color:var(--blue); }
+    button.team-btn.active { color:var(--team-text,#fff); background:var(--team-color,var(--blue)); border-color:var(--team-color,var(--blue)); box-shadow:0 6px 16px color-mix(in srgb,var(--team-color,var(--blue)) 30%,transparent); }
+
+    /* right panel */
+    .panel { background:rgba(255,255,255,.92); border:1px solid var(--line); border-radius:10px; box-shadow:0 12px 28px rgba(19,33,59,.08); overflow:hidden; }
+    .panel + .panel { margin-top:14px; }
+    .panel-head { display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--navy); color:#fff; padding:14px 16px; }
+    .panel-head h2 { margin:0; font-size:15px; letter-spacing:1px; }
+    .panel-body { padding:16px; }
+    .name-box { display:grid; gap:7px; margin-bottom:12px; }
+    label { color:var(--muted); font-size:12px; font-weight:900; letter-spacing:1px; }
+    input { width:100%; border:1px solid var(--line); border-radius:8px; padding:12px 13px; font:inherit; outline:none; }
+    input:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(23,64,139,.12); }
+    .save-row { display:flex; gap:8px; margin-top:12px; }
+    .btn-primary { flex:1; color:#fff; background:var(--blue); border-color:var(--blue); font-weight:900; }
+    .btn-secondary { flex:0 0 auto; color:var(--red); border-color:rgba(201,8,42,.25); }
+    .btn-modify { flex:1; color:var(--blue); border-color:rgba(23,64,139,.35); font-weight:900; }
+    .summary { display:grid; gap:8px; margin-top:12px; }
+    .summary-row { display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; border:1px solid var(--line); background:var(--soft); border-radius:8px; padding:10px 12px; font-size:13px; }
+    .summary-row b { color:var(--ink); font-size:12px; }
+    .summary-row span { color:var(--muted); font-weight:700; font-size:12px; text-align:right; }
+    .rules { color:var(--muted); font-size:13px; line-height:1.8; margin:0; padding-left:18px; }
+    .rules li { margin-bottom:4px; }
+
+    /* leaderboard */
+    .lb-section { margin-top:32px; }
+    .lb-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; gap:8px; }
+    .lb-head h2 { margin:0; font-family:"Bebas Neue",sans-serif; font-size:34px; color:var(--blue); letter-spacing:1px; }
+    .lb-cnt { font-size:13px; color:var(--muted); font-weight:700; }
+    .result-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+    .result-tag { font-size:12px; font-weight:900; padding:4px 12px; border-radius:100px; }
+    .result-tag.win { background:rgba(22,131,79,.12); color:#16834f; border:1px solid rgba(22,131,79,.3); }
+    .result-tag.pending { background:rgba(98,112,139,.1); color:var(--muted); border:1px solid rgba(98,112,139,.2); }
+    .lb-table { display:grid; gap:10px; }
+    .lb-row { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; display:grid; grid-template-columns:48px 1fr repeat(2,90px) 80px; gap:8px; align-items:center; transition:box-shadow .2s; }
+    .lb-row:hover { box-shadow:0 6px 20px rgba(23,64,139,.12); }
+    .lb-row.me { border-color:rgba(23,64,139,.45); background:rgba(23,64,139,.04); }
+    .lb-rank { font-family:"Bebas Neue",sans-serif; font-size:26px; color:var(--muted); text-align:center; }
+    .lb-rank.g { color:#c8960c; }
+    .lb-rank.s { color:#8899aa; }
+    .lb-rank.b { color:#b07040; }
+    .lb-name-col { min-width:0; }
+    .lb-name-row { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:3px; }
+    .lb-name { font-weight:900; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .me-tag { font-size:10px; background:rgba(23,64,139,.12); color:var(--blue); border-radius:4px; padding:1px 5px; font-weight:900; }
+    .score-badge { font-size:11px; font-weight:900; padding:2px 8px; border-radius:100px; }
+    .score-badge.s4 { background:linear-gradient(135deg,#FFD700,#FFA500); color:#000; border:1px solid #FFD700; box-shadow:0 0 8px rgba(255,215,0,.4); }
+    .score-badge.s3,.score-badge.s2 { background:rgba(22,131,79,.15); color:#16834f; }
+    .score-badge.s1 { background:rgba(23,64,139,.12); color:var(--blue); }
+    .score-badge.s0 { background:rgba(200,16,46,.08); color:var(--red); }
+    .crown { font-size:17px; animation:crownPop .5s ease both; }
+    .hao { font-size:11px; font-weight:900; color:#b8860b; background:linear-gradient(135deg,rgba(255,215,0,.2),rgba(255,165,0,.1)); border:1px solid rgba(255,215,0,.5); border-radius:100px; padding:2px 9px; }
+    @keyframes crownPop { 0%{transform:scale(0) rotate(-20deg)} 70%{transform:scale(1.3) rotate(5deg)} 100%{transform:scale(1) rotate(0)} }
+    .lb-pick { font-size:12px; font-weight:700; padding:4px 7px; border-radius:6px; background:var(--soft); text-align:center; line-height:1.4; }
+    .lb-pick .pick-len { font-size:10px; color:var(--muted); display:block; }
+    .lb-pick.pending { color:var(--muted); }
+    .lb-pick.correct { color:#16834f; background:rgba(22,131,79,.1); }
+    .lb-pick.wrong   { color:var(--red); background:rgba(200,16,46,.08); text-decoration:line-through; opacity:.75; }
+    .lb-pick.partial { color:#b08c00; background:rgba(180,140,0,.1); }
+    .del-btn { font-size:11px; color:var(--muted); border-color:var(--line); padding:6px 10px; min-height:unset; }
+    .lb-empty { text-align:center; color:var(--muted); padding:40px; font-size:15px; background:var(--card); border-radius:10px; border:1px solid var(--line); }
+
+    /* toast */
+    .toast { position:fixed; left:50%; bottom:24px; transform:translate(-50%,90px); background:var(--navy); color:#fff; border-radius:999px; padding:12px 20px; font-weight:900; transition:transform .24s; box-shadow:0 12px 28px rgba(7,21,47,.24); z-index:10; font-size:14px; }
+    .toast.show { transform:translate(-50%,0); }
+
+    @media (max-width:900px) {
+      .main-grid { grid-template-columns:1fr; }
+      .lb-row { grid-template-columns:40px 1fr 80px; }
+      .lb-pick-cells { display:none; }
+    }
+    @media (max-width:560px) {
+      .page { width:calc(100% - 20px); }
+      .hero { padding:26px 20px; }
+      .teams { grid-template-columns:1fr; }
+      .team.right { text-align:left; }
+      .vs { margin:0 auto; }
+      .button-row,.length-row { grid-template-columns:1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <nav class="topbar">
+      <a class="pill-link" href="https://maskywg.github.io/nba-round2-predict/" target="_blank" rel="noreferrer">📊 二輪賽果</a>
+      <a class="pill-link" href="https://maskywg.github.io/nbapowerrank/nba_2026_r2_complete_analysis" target="_blank" rel="noreferrer">戰力分析</a>
+      <a class="pill-link" href="https://www.espn.com/nba/playoff-bracket" target="_blank" rel="noreferrer">🏆 ESPN Bracket</a>
+    </nav>
+
+    <a class="prev-banner" href="https://maskywg.github.io/nba-round2-predict/" target="_blank" rel="noreferrer">
+      <span class="prev-icon">🏀</span>
+      <div>
+        <div style="font-size:11px;color:var(--muted);letter-spacing:1px;margin-bottom:2px">二輪最終結果</div>
+        <div>⚡ 雷霆 4-0 · 🗽 尼克 4-0 · 🤠 馬刺 4-2 · 🔴 騎士 4-3　→ 點此看排行榜</div>
+      </div>
+    </a>
+
+    <section class="hero">
+      <div class="kicker">NBA Playoffs 2026 · Conference Finals</div>
+      <h1>東西區決賽<br>預測</h1>
+      <p>選誰晉級決賽 + 預測打幾場結束。勝隊猜中得 1 分，場數也猜中再加 1 分，最高 4 分。</p>
+      <div class="hero-notice">
+        ⏰ <strong>下注截止：5/20（三）上午 7:00（東區 G1 開打前）</strong><br>
+        東決：尼克 vs 騎士　西決：雷霆 vs 馬刺<br>
+        <strong>截止前可送出或修改，截止後一律鎖定。</strong>
+      </div>
+    </section>
+
+    <div class="deadline-bar" id="deadline-bar">
+      <span>⏰ 截止倒數</span>
+      <span id="countdown">--:--:--</span>
+      <span style="font-size:12px;opacity:.7">2026/5/20 上午 7:00 鎖定</span>
+    </div>
+
+    <div class="injury-box">
+      <div class="injury-title">🚑 傷兵報告</div>
+      <div class="injury-game">
+        <div class="injury-matchup">尼克 vs 騎士（東區決賽）</div>
+        <div class="injury-list">
+          <span class="i-ok">✅ Jalen Brunson 完全健康（尼克）</span>
+          <span class="i-ok">✅ Karl-Anthony Towns 完全健康（尼克）</span>
+          <span class="i-q">❓ Donovan Mitchell QUESTIONABLE（騎士，體能消耗）</span>
+          <span class="i-q">❓ Darius Garland QUESTIONABLE（騎士，G7 傷勢）</span>
+        </div>
+      </div>
+      <div class="injury-game">
+        <div class="injury-matchup">雷霆 vs 馬刺（西區決賽）</div>
+        <div class="injury-list">
+          <span class="i-ok">✅ Shai Gilgeous-Alexander 完全健康（雷霆）</span>
+          <span class="i-ok">✅ Victor Wembanyama 完全健康（馬刺）</span>
+          <span class="i-q">❓ Jalen Williams QUESTIONABLE（雷霆，膝蓋持續追蹤）</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <section>
+        <div class="section-title">West Finals</div>
+        <div class="matchups" id="west-matchups"></div>
+        <div class="section-title">East Finals</div>
+        <div class="matchups" id="east-matchups"></div>
+      </section>
+
+      <aside>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>我的決賽預測單</h2>
+            <span id="filled-count" style="font-size:13px;opacity:.8">0/2</span>
+          </div>
+          <div class="panel-body">
+            <div class="name-box">
+              <label for="player-name">📝 名字</label>
+              <input id="player-name" maxlength="20" placeholder="輸入暱稱">
+            </div>
+            <div class="summary" id="summary"></div>
+            <div class="save-row" id="save-row">
+              <button class="btn-primary" type="button" id="save-btn">📤 送出預測</button>
+              <button class="btn-secondary" type="button" id="clear-btn">清除</button>
+            </div>
+            <div id="modify-row" style="display:none">
+              <div class="save-row">
+                <button class="btn-modify" type="button" id="modify-btn">✏️ 修改預測（剩 1 次）</button>
+                <button class="btn-secondary" type="button" id="delete-btn">🗑</button>
+              </div>
+              <div id="modify-used-note" style="display:none;margin-top:8px;font-size:12px;color:#c8102e;font-weight:700;text-align:center">⚠️ 修改次數已用完，無法再修改</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>評分規則</h2><span>最高 4 分</span></div>
+          <div class="panel-body">
+            <ul class="rules">
+              <li>每組決賽：勝隊猜中 <b>+1分</b></li>
+              <li>勝隊 + 場數都猜中：<b>+2分</b>（場數需搭配勝隊）</li>
+              <li>場數選項：4、5、6、7（七戰四勝打到第幾場）</li>
+              <li>排名：<b>猜中晉級隊數優先</b>，同分再比場數</li>
+              <li>每人 <b>1 次修改機會</b>，2 場都選完才能送出</li>
+              <li>4 分滿分 → 👑 皇冠 + 「厲害！」</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>系列賽分析</h2><span>快速參考</span></div>
+          <div class="panel-body">
+            <div style="display:grid;gap:12px;">
+              <div style="border-bottom:1px solid var(--line);padding-bottom:12px">
+                <b style="display:block;color:var(--blue);margin-bottom:5px;font-size:14px">⚡ 雷霆 vs 🤠 馬刺（西區決賽）</b>
+                <span style="color:var(--muted);font-size:13px;line-height:1.7">雷霆橫掃湖人，SGA + Holmgren 攻守兼備，首輪幾乎沒消耗。馬刺靠 Wembanyama 撐過灰狼，二輪打了 6 場，體能是關鍵變數。Wemby 對上雷霆防線能否持續高效是整組系列賽最大看點。</span>
+              </div>
+              <div>
+                <b style="display:block;color:var(--red);margin-bottom:5px;font-size:14px">🗽 尼克 vs 🔴 騎士（東區決賽）</b>
+                <span style="color:var(--muted);font-size:13px;line-height:1.7">尼克橫掃 76人，Brunson 狀態火熱，主場氣勢如虹。騎士歷經 G7 大戰才晉級，體能消耗明顯，Mitchell 是否滿血是關鍵。但騎士 4-3 逆轉顯示韌性超強，這組不會是橫掃局。</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <div class="lb-section">
+      <div class="lb-head">
+        <h2>🏀 預測排行榜</h2>
+        <span class="lb-cnt" id="lb-cnt"></span>
+      </div>
+      <div id="rank-status" style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;letter-spacing:.5px"></div>
+      <div class="result-row" id="result-row"></div>
+      <div class="lb-table" id="lb-body">
+        <div class="lb-empty">🏀 還沒有人送出預測，快來第一個！</div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, query, orderBy }
+      from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+    const app = initializeApp({
+      apiKey: "AIzaSyDSQxPkn2D-Gou5rCRzGG5z2v881EphAj8",
+      authDomain: "gen-lang-client-0737444461.firebaseapp.com",
+      projectId: "gen-lang-client-0737444461",
+      storageBucket: "gen-lang-client-0737444461.firebasestorage.app",
+      messagingSenderId: "266006971614",
+      appId: "1:266006971614:web:0c91d8ba3c5f78671f6e4f"
+    });
+    const fsdb = getFirestore(app);
+    const colRef = collection(fsdb, 'nba_conf_finals_predict');
+    const resultsRef = doc(fsdb, 'game_results', 'nba_conf_finals');
+
+    // ── 比賽資料 ──
+    const MATCHUPS = [
+      {
+        id: 0, side: "west",
+        meta: "West Finals · 開打中",
+        status: "OKC 主場優勢",
+        teams: [
+          { seed: "#1 WEST", name: "Thunder", zh: "雷霆", color: "#007AC1", text: "#fff" },
+          { seed: "#2 WEST", name: "Spurs",   zh: "馬刺", color: "#8A8D8F", text: "#fff" }
+        ]
+      },
+      {
+        id: 1, side: "east",
+        meta: "East Finals · 開打中",
+        status: "NY 主場優勢",
+        teams: [
+          { seed: "#3 EAST", name: "Knicks",    zh: "尼克", color: "#F58426", text: "#07152f" },
+          { seed: "#4 EAST", name: "Cavaliers", zh: "騎士", color: "#860038", text: "#fff"    }
+        ]
+      }
+    ];
+
+    const MATCH_COUNT = MATCHUPS.length;
+    const MATCH_NAMES = MATCHUPS.map(m => `${m.teams[0].zh}/${m.teams[1].zh}`);
+    const DEADLINE = new Date('2026-05-20T07:00:00+08:00');
+
+    const TEAM_COLORS = {
+      '雷霆': { bg:'#007AC1', text:'#fff' },
+      '馬刺': { bg:'#8A8D8F', text:'#fff' },
+      '尼克': { bg:'#F58426', text:'#07152f' },
+      '騎士': { bg:'#860038', text:'#fff'    },
+    };
+
+    const SYM = ['🥇','🥈','🥉'];
+    const CLS = ['g','s','b'];
+
+    // ── State ──
+    let winners = new Array(MATCH_COUNT).fill(null);
+    let lengths  = new Array(MATCH_COUNT).fill(null);
+    let results  = { winners: new Array(MATCH_COUNT).fill(null), lengths: new Array(MATCH_COUNT).fill(null) };
+    let latestDB = [];
+    let myName   = '';
+    let locked   = Date.now() >= DEADLINE;
+    let modifyUsed = false;
+    let hasSubmitted = false;
+
+    // ── Helpers ──
+    function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    // ── Countdown ──
+    function tick() {
+      const diff = DEADLINE - Date.now();
+      if (diff <= 0) { lockAll(); document.getElementById('countdown').textContent = '已截止'; return; }
+      const h = Math.floor(diff/3600000), m = Math.floor(diff%3600000/60000), s = Math.floor(diff%60000/1000);
+      document.getElementById('countdown').textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+    setInterval(tick, 1000); tick();
+
+    function lockAll() {
+      if (locked) return; locked = true;
+      const bar = document.getElementById('deadline-bar');
+      bar.classList.add('locked');
+      bar.querySelector('span').textContent = '⛔ 已截止';
+      document.querySelectorAll('button').forEach(b => b.disabled = true);
+      document.getElementById('player-name').disabled = true;
+      renderLB();
+    }
+
+    // ── Render match cards ──
+    function cardHTML(m) {
+      const cls = 'series-card' + (m.side === 'east' ? ' east' : '');
+      return `
+        <article class="${cls}" data-id="${m.id}">
+          <div class="series-meta">
+            <span>${esc(m.meta)}</span>
+            <span>${esc(m.status)}</span>
+          </div>
+          <div class="teams">
+            <div class="team">
+              <div class="seed">${esc(m.teams[0].seed)}</div>
+              <div class="team-name" style="color:${m.teams[0].color}">${esc(m.teams[0].name)}</div>
+              <div class="team-zh">${esc(m.teams[0].zh)}</div>
+            </div>
+            <div class="vs">VS</div>
+            <div class="team right">
+              <div class="seed">${esc(m.teams[1].seed)}</div>
+              <div class="team-name" style="color:${m.teams[1].color}">${esc(m.teams[1].name)}</div>
+              <div class="team-zh">${esc(m.teams[1].zh)}</div>
+            </div>
+          </div>
+          <p class="pick-label">選誰晉級決賽？</p>
+          <div class="button-row">
+            ${m.teams.map(t => `<button class="team-btn" style="--team-color:${t.color};--team-text:${t.text||'#fff'}" onclick="window._pick(${m.id},'${t.zh}',this)">${esc(t.zh)}</button>`).join('')}
+          </div>
+          <p class="pick-label">預測幾場結束？</p>
+          <div class="length-row">
+            ${[4,5,6,7].map(n => `<button class="len-btn" onclick="window._len(${m.id},${n},this)">G${n}</button>`).join('')}
+          </div>
+        </article>`;
+    }
+
+    document.getElementById('west-matchups').innerHTML = MATCHUPS.filter(m=>m.side==='west').map(cardHTML).join('');
+    document.getElementById('east-matchups').innerHTML = MATCHUPS.filter(m=>m.side==='east').map(cardHTML).join('');
+
+    // ── Pick handlers ──
+    window._pick = function(idx, zh, btn) {
+      if (locked) { toast('⛔ 已截止，無法再修改！'); return; }
+      winners[idx] = zh;
+      const card = btn.closest('[data-id]');
+      card.querySelectorAll('.team-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      updateSummary();
+    };
+    window._len = function(idx, n, btn) {
+      if (locked) { toast('⛔ 已截止，無法再修改！'); return; }
+      lengths[idx] = n;
+      const card = btn.closest('[data-id]');
+      card.querySelectorAll('.len-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      updateSummary();
+    };
+
+    function updateSummary() {
+      const filled = MATCHUPS.filter((_,i) => winners[i] && lengths[i]).length;
+      document.getElementById('filled-count').textContent = `${filled}/${MATCH_COUNT}`;
+      document.getElementById('summary').innerHTML = MATCHUPS.map((m,i) => {
+        const label = winners[i] && lengths[i] ? `${winners[i]} · ${lengths[i]} 場` : '未完成';
+        return `<div class="summary-row"><b>${m.teams[0].zh} vs ${m.teams[1].zh}</b><span>${esc(label)}</span></div>`;
+      }).join('');
+    }
+    updateSummary();
+
+    // ── Firebase ──
+    onSnapshot(query(colRef, orderBy('time')), snap => {
+      latestDB = snap.docs.map(d => d.data());
+      renderLB();
+      loadMyRecord();
+    });
+    onSnapshot(resultsRef, snap => {
+      if (snap.exists()) {
+        const d = snap.data();
+        results.winners = [d.rw0||null, d.rw1||null];
+        results.lengths  = [d.rl0||null, d.rl1||null];
+      }
+      renderLB();
+    });
+
+    function loadMyRecord() {
+      const savedName = localStorage.getItem('cf26_name');
+      if (!savedName) return;
+      const me = latestDB.find(e => e.name.toLowerCase() === savedName.toLowerCase());
+      if (!me) return;
+      myName = me.name;
+      document.getElementById('player-name').value = myName;
+      modifyUsed = me.modifyUsed || false;
+      hasSubmitted = true;
+      winners = [...(me.winners || new Array(MATCH_COUNT).fill(null))];
+      lengths  = [...(me.lengths  || new Array(MATCH_COUNT).fill(null))];
+      // Restore button states
+      MATCHUPS.forEach((m, i) => {
+        const card = document.querySelector(`[data-id="${m.id}"]`);
+        if (!card) return;
+        card.querySelectorAll('.team-btn').forEach(b => {
+          b.classList.toggle('active', b.textContent.trim() === winners[i]);
+        });
+        card.querySelectorAll('.len-btn').forEach(b => {
+          b.classList.toggle('active', parseInt(b.textContent.replace('G','')) === lengths[i]);
+        });
+      });
+      updateSummary();
+      showModifyUI();
+    }
+
+    function showModifyUI() {
+      document.getElementById('save-row').style.display = 'none';
+      document.getElementById('modify-row').style.display = 'block';
+      if (modifyUsed) {
+        document.getElementById('modify-btn').style.display = 'none';
+        document.getElementById('modify-used-note').style.display = 'block';
+      }
+    }
+
+    // ── Submit ──
+    document.getElementById('save-btn').addEventListener('click', async () => {
+      if (locked) { toast('⛔ 已截止！'); return; }
+      myName = document.getElementById('player-name').value.trim();
+      if (!myName) { toast('⚠️ 請輸入你的名字！'); return; }
+      const missing = MATCHUPS.filter((_,i) => !winners[i] || !lengths[i]).length;
+      if (missing) { toast(`⚠️ 還有 ${missing} 場未選完！`); return; }
+      await saveRecord(false);
+      localStorage.setItem('cf26_name', myName);
+      toast('✅ 預測已送出！');
+      hasSubmitted = true;
+      showModifyUI();
+    });
+
+    document.getElementById('clear-btn').addEventListener('click', () => {
+      winners.fill(null); lengths.fill(null);
+      document.querySelectorAll('.team-btn,.len-btn').forEach(b => b.classList.remove('active'));
+      updateSummary();
+    });
+
+    document.getElementById('modify-btn').addEventListener('click', async () => {
+      if (locked) { toast('⛔ 已截止！'); return; }
+      if (modifyUsed) { toast('⚠️ 修改次數已用完！'); return; }
+      myName = document.getElementById('player-name').value.trim();
+      if (!myName) { toast('⚠️ 請輸入名字！'); return; }
+      const missing = MATCHUPS.filter((_,i) => !winners[i] || !lengths[i]).length;
+      if (missing) { toast(`⚠️ 還有 ${missing} 場未選完！`); return; }
+      modifyUsed = true;
+      await saveRecord(true);
+      toast('✅ 預測已修改！');
+      document.getElementById('modify-btn').style.display = 'none';
+      document.getElementById('modify-used-note').style.display = 'block';
+    });
+
+    document.getElementById('delete-btn').addEventListener('click', async () => {
+      if (locked) { toast('⛔ 已截止！'); return; }
+      if (!confirm(`確定刪除「${myName}」的預測嗎？`)) return;
+      await deleteDoc(doc(colRef, myName.toLowerCase()));
+      localStorage.removeItem('cf26_name');
+      winners.fill(null); lengths.fill(null);
+      document.querySelectorAll('.team-btn,.len-btn').forEach(b => b.classList.remove('active'));
+      updateSummary();
+      document.getElementById('save-row').style.display = 'flex';
+      document.getElementById('modify-row').style.display = 'none';
+      myName = ''; hasSubmitted = false;
+      toast('🗑 預測已刪除');
+    });
+
+    async function saveRecord(isModify) {
+      await setDoc(doc(colRef, myName.toLowerCase()), {
+        name: myName,
+        winners: [...winners],
+        lengths:  [...lengths],
+        time: Date.now(),
+        modified: isModify,
+        modifyUsed: isModify
+      });
+    }
+
+    // ── Leaderboard ──
+    function renderLB() {
+      const decided = results.winners.filter(r => r !== null).length;
+      const statusEl = document.getElementById('rank-status');
+      if (decided === 0) statusEl.textContent = '';
+      else if (decided < MATCH_COUNT) {
+        statusEl.innerHTML = `⏳ 暫時排名｜${decided}/${MATCH_COUNT} 場已確認，其餘賽果出爐後繼續更新`;
+        statusEl.style.color = 'var(--muted)';
+      } else {
+        statusEl.innerHTML = `🏆 最終排名｜全部 ${MATCH_COUNT} 場賽果已確認`;
+        statusEl.style.color = 'var(--green)';
+      }
+
+      document.getElementById('result-row').innerHTML = MATCHUPS.map((m,i) =>
+        results.winners[i]
+          ? `<span class="result-tag win">✓ ${results.winners[i]} 勝${results.lengths[i] ? ' G'+results.lengths[i] : ''}</span>`
+          : `<span class="result-tag pending">⏳ ${MATCH_NAMES[i]}</span>`
+      ).join('');
+
+      document.getElementById('lb-cnt').textContent = `${latestDB.length} 人參與`;
+      if (!latestDB.length) {
+        document.getElementById('lb-body').innerHTML = '<div class="lb-empty">🏀 還沒有人送出預測，快來第一個！</div>';
+        return;
+      }
+
+      const scored = latestDB.map(e => {
+        let wins = 0, lens = 0;
+        (e.winners||[]).forEach((w,i) => {
+          if (results.winners[i] && w === results.winners[i]) {
+            wins++;
+            if (results.lengths[i] !== null && e.lengths && e.lengths[i] === results.lengths[i]) lens++;
+          }
+        });
+        return { ...e, wins, lens };
+      }).sort((a,b) => b.wins - a.wins || b.lens - a.lens || a.time - b.time);
+
+      let rank = 0;
+      scored.forEach((e,i) => {
+        if (i === 0 || e.wins !== scored[i-1].wins || e.lens !== scored[i-1].lens) rank = i;
+        e._rank = rank;
+      });
+
+      const allDone = decided === MATCH_COUNT;
+
+      document.getElementById('lb-body').innerHTML = scored.map(e => {
+        const r = e._rank;
+        const rankHtml = decided > 0 ? (SYM[r] || (r+1)) : (scored.indexOf(e)+1);
+        const rankCls  = decided > 0 ? (CLS[r] || '') : '';
+        const isMe = myName && e.name.toLowerCase() === myName.toLowerCase();
+        const votedCount = (e.winners||[]).filter(v => v!==null && v!==undefined).length;
+        const perfect = allDone && e.wins === MATCH_COUNT;
+        const crownHtml = perfect ? `<span class="crown">👑</span><span class="hao">厲害！</span>` : '';
+        const scoreCls = `s${Math.min(e.wins * 2 + (e.lens > 0 ? 1 : 0), 4)}`;
+        const scoreBadge = decided > 0
+          ? `<span class="score-badge ${scoreCls}">${e.wins}隊${e.lens > 0 ? ` +${e.lens}場` : ''}</span>` : '';
+        const rowStyle = perfect
+          ? 'style="background:rgba(255,215,0,.08);border-left:3px solid #FFD700"'
+          : (e.wins === decided && decided > 0 ? 'style="border-left:3px solid rgba(22,131,79,.4)"' : '');
+
+        const cells = (e.winners||[]).map((w,i) => {
+          const lv = e.lengths ? e.lengths[i] : null;
+          const lenLabel = lv ? `G${lv}` : '—';
+          if (!w) return `<div class="lb-pick pending">—</div>`;
+          const tc = TEAM_COLORS[w] || { bg:'#5577aa', text:'#fff' };
+          if (results.winners[i] === null) {
+            return `<div class="lb-pick" style="background:${tc.bg};color:${tc.text};border:none;font-weight:900">${esc(w)}<span class="pick-len" style="color:${tc.text};opacity:.75">${esc(lenLabel)}</span></div>`;
+          }
+          const winOk = w === results.winners[i];
+          const lenOk = results.lengths[i] !== null && lv === results.lengths[i];
+          if (!winOk) return `<div class="lb-pick wrong" style="background:color-mix(in srgb,${tc.bg} 25%,rgba(200,16,46,.12));border:1px solid rgba(200,16,46,.3)">${esc(w)}<span class="pick-len">${esc(lenLabel)}</span></div>`;
+          if (lenOk)  return `<div class="lb-pick correct" style="background:color-mix(in srgb,${tc.bg} 30%,rgba(22,131,79,.2));border:1px solid rgba(22,131,79,.5)">✓ ${esc(w)}<span class="pick-len" style="color:#16834f">${esc(lenLabel)}</span></div>`;
+          return `<div class="lb-pick partial" style="background:color-mix(in srgb,${tc.bg} 30%,rgba(180,140,0,.15));border:1px solid rgba(180,140,0,.5)">✓ ${esc(w)}<span class="pick-len">${esc(lenLabel)}</span></div>`;
+        }).join('');
+
+        return `
+          <div class="lb-row ${isMe?'me':''}" ${rowStyle}>
+            <div class="lb-rank ${rankCls}">${rankHtml}</div>
+            <div class="lb-name-col">
+              <div class="lb-name-row">
+                <span class="lb-name">${esc(e.name)}</span>
+                ${isMe ? '<span class="me-tag">← 你</span>' : ''}
+                ${crownHtml}${scoreBadge}
+                ${e.modified ? '<span style="font-size:10px;color:var(--muted)">(已改)</span>' : ''}
+              </div>
+            </div>
+            <div class="lb-pick-cells" style="display:contents">${cells}</div>
+            <div>
+              ${(!locked && isMe) ? `<button class="del-btn" onclick="document.getElementById('delete-btn').click()">🗑</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
